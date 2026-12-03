@@ -95,10 +95,7 @@ language doesn't change correctness.
    machine. Repo must be created under github.com/eztakesin (public) and
    pushed. Exact commands are in the handoff to the parent agent. Until the
    push happens, the GitHub link for the submission does not exist.
-2. **Deploy the live demo.** Options: GitHub Pages (free, serves `dist/` +
-   snapshot; the Actions workflow refreshes the snapshot in-repo) or Vercel /
-   Netlify (needs his account). GitHub Pages is the simplest — enable Pages
-   on the repo after the push; the workflow keeps data fresh.
+2. **Deploy the live demo.** GitHub Pages deploy workflow is READY (`.github/workflows/deploy-pages.yml` — builds `app/` and deploys `dist/` on every push to main, so the 15-min snapshot refreshes keep the demo fresh; `base: "./"` so it works from any path). After the push, enable Pages once in repo Settings > Pages (Source: GitHub Actions) — one click. Site will be at https://eztakesin.github.io/perpwatch/. Vercel/Netlify are the fallback (need his account).
 3. **Demo video (≤3 min, optional but recommended).** Script is in
    DEMO-SCRIPT.md. Screen recording only — no voiceover needed if text
    overlays are used; Dawei can record the voiceover himself if he wants one.
