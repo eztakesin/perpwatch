@@ -8,3 +8,4 @@ sample-owners.json
 app/src/*.js
 app/*.js
 *.tsbuildinfo
+screenshots/
