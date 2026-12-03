@@ -5,3 +5,6 @@ snapshot-progress/
 sample-owners.json
 *.log
 .DS_Store
+app/src/*.js
+app/*.js
+*.tsbuildinfo
