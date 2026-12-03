@@ -1,0 +1,35 @@
+name: Refresh PerpWatch snapshot
+
+# Regenerates app/public/data/snapshot.json from on-chain Jupiter Perps state
+# every 15 minutes. The full position scan (892k Position accounts) is too
+# heavy for a browser, so the dashboard reads this precomputed snapshot while
+# live prices come from Jupiter's public API.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install dependencies
+        working-directory: .
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - name: Generate snapshot
+        run: node scripts/refresh-snapshot.mjs
+      - name: Commit snapshot
+        run: |
+          git config user.name "perpwatch-bot"
+          git config user.email "perpwatch-bot@users.noreply.github.com"
+          git add app/public/data/snapshot.json
+          git diff --cached --quiet || git commit -m "chore: refresh perps snapshot $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push

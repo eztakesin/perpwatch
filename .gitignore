@@ -1,0 +1,7 @@
+node_modules/
+app/dist/
+app/node_modules/
+snapshot-progress/
+sample-owners.json
+*.log
+.DS_Store

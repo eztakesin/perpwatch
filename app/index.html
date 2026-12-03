@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PerpWatch — Jupiter Perps Liquidation Radar</title>
+  <meta name="description" content="Live liquidation radar for Jupiter Perpetuals on Solana: every open position's liquidation price, distance to liquidation, and liquidation clusters — read straight from on-chain state." />
+</head>
+<body>
+  <header>
+    <h1>PerpWatch <span>— Jupiter Perps Liquidation Radar</span></h1>
+    <p>Every open Jupiter Perpetuals position, its liquidation price, and how far it is from getting wiped out — computed from on-chain state. No wallet connection, no sign-up, read-only.</p>
+    <div id="status-line">Loading…</div>
+  </header>
+  <main>
+    <section>
+      <div class="cards" id="market-cards"></div>
+    </section>
+
+    <section>
+      <h2>Liquidation radar</h2>
+      <p class="sub">All open positions, ranked by distance to liquidation. Distances use the live mark price; liquidation prices are computed from on-chain position state with Jupiter's published formula.</p>
+      <div class="controls">
+        <div class="pills" id="market-pills">
+          <button data-v="ALL" class="active">All markets</button>
+          <button data-v="SOL">SOL</button>
+          <button data-v="ETH">ETH</button>
+          <button data-v="BTC">BTC</button>
+        </div>
+        <div class="pills" id="side-pills">
+          <button data-v="ALL" class="active">Long + Short</button>
+          <button data-v="long">Longs</button>
+          <button data-v="short">Shorts</button>
+        </div>
+        <label><span id="dist-label">within 10%</span>
+          <input type="range" id="dist-range" min="1" max="30" step="1" value="10" />
+        </label>
+        <select id="sort-select">
+          <option value="dist">Sort: nearest to liquidation</option>
+          <option value="size">Sort: largest first</option>
+        </select>
+      </div>
+      <div id="radar-summary"></div>
+      <div id="liq-map"></div>
+      <div class="panel">
+        <p class="muted" id="risk-count"></p>
+        <table class="tbl">
+          <thead><tr><th>Market</th><th>Side</th><th>Lev</th><th>Size</th><th>Entry</th><th>Liq price</th><th>Mark</th><th>Distance</th><th>Owner</th></tr></thead>
+          <tbody id="risk-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Wallet watch</h2>
+      <p class="sub">Paste any Solana wallet to see its live Jupiter Perps positions. Liquidation prices come from Jupiter's own API; our engine recomputes each one from live on-chain custody parameters so you can see whether the two agree.</p>
+      <div class="wallet-row">
+        <input type="text" id="wallet-input" placeholder="Solana wallet address, e.g. DYw8jCTfwHNRJhhmFcbXvVDTqWMEVFBX6ZKUmG5CNSKK" spellcheck="false" />
+        <button class="primary" id="wallet-btn">Look up</button>
+      </div>
+      <div class="panel" id="wallet-results"></div>
+    </section>
+
+    <section>
+      <h2>What-if calculator</h2>
+      <p class="sub">Price your own liquidation before you open a position. Uses live on-chain custody parameters (max leverage, close fee, price-impact scalar) for the selected market.</p>
+      <div class="calc-form">
+        <div><label>Market</label>
+          <select id="calc-market"><option value="SOL">SOL-PERP</option><option value="ETH">ETH-PERP</option><option value="BTC">BTC-PERP</option></select>
+        </div>
+        <div><label>Side</label>
+          <select id="calc-side"><option value="long">Long</option><option value="short">Short</option></select>
+        </div>
+        <div><label>Entry price (USD)</label><input type="number" id="calc-entry" value="66.65" step="0.01" min="0" /></div>
+        <div><label>Size (USD)</label><input type="number" id="calc-size" value="100000" step="1000" min="0" /></div>
+        <div><label>Collateral (USD)</label><input type="number" id="calc-coll" value="10000" step="100" min="0" /></div>
+        <div><label>Accrued borrow fees (USD)</label><input type="number" id="calc-borrow" value="0" step="1" min="0" /></div>
+      </div>
+      <div class="panel" id="calc-out"></div>
+    </section>
+  </main>
+  <footer>
+    <h3>How it works — and what it is not</h3>
+    <p><b>Data.</b> The radar reads a snapshot of every open <code>Position</code> account owned by the Jupiter Perpetuals program (<code>PERPHjGBqRHArX4DySjwM6UJHiR3sWAatqfdBS2qQJu</code>), decoded with the program's public Anchor IDL. Mark prices come from Jupiter's public <code>/v2/market-stats</code> API; wallet positions from its public <code>/v2/positions</code> API; custody parameters and JLP pool AUM are read live from chain via public RPC. The snapshot refreshes every 15 minutes (see <code>scripts/refresh-snapshot.mjs</code>); live prices refresh every 30 seconds.</p>
+    <p><b>Math.</b> Liquidation prices use Jupiter's published formula: close fee (decrease bps + price-impact fee from the custody's trade-impact scalar) plus accrued borrow fees, against the position's collateral and the custody's max leverage. The engine is unit-tested (<code>src/risk.test.ts</code>) and cross-checked against Jupiter's own <code>liquidationPriceUsd</code> in the wallet view.</p>
+    <p><b>Scope.</b> This is an off-chain, read-only analytics tool. It places no trades, holds no funds, and never asks for a wallet connection or signature. It covers Jupiter Perpetuals (SOL/ETH/BTC) only — Drift is excluded because its program is paused since the April 2026 exploit and its data APIs no longer resolve. Not financial advice; liquidation prices are estimates from public state and can move with borrow-fee accrual and oracle updates.</p>
+    <p>Built for the Solana Foundation Perps and Prediction Markets hackathon, Dec 2026. Source: see repository README.</p>
+  </footer>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
